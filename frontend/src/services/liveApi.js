@@ -156,6 +156,10 @@ export const liveApi = {
     const res = await apiClient.post("/api/v1/admin/ride-assignments", payload);
     return unwrap(res);
   },
+  async getAdminRideAssignments() {
+    const res = await apiClient.get("/api/v1/admin/ride-assignments");
+    return unwrap(res) || [];
+  },
   async getAdminPaymentLogs() {
     const res = await apiClient.get("/api/v1/admin/payments");
     return unwrap(res) || [];

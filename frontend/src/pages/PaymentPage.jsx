@@ -9,7 +9,7 @@ import { useAppStore } from "../store/useAppStore";
 import { currency } from "../utils/format";
 
 export default function PaymentPage() {
-  const [method, setMethod] = useState("upi");
+  const [method, setMethod] = useState("dummy_upi");
   const [card, setCard] = useState({ number: "", holder: "", expiry: "", cvv: "" });
   const nav = useNavigate();
   const addBooking = useAppStore((s) => s.addBooking);
@@ -27,11 +27,6 @@ export default function PaymentPage() {
       nav("/search");
       return;
     }
-    if (method === "fail") {
-      notify("Payment failed", "alert");
-      return;
-    }
-
     try {
       for (const seatLabel of seats) {
         const seatNo = Number(String(seatLabel).replace(/\D/g, "")) + 1 || 1;
@@ -41,6 +36,7 @@ export default function PaymentPage() {
           pickupPointId: 1,
           dropPointId: 7,
           seatNumber: seatNo,
+          paymentMethod: method,
         });
         addBooking({
           id: String(booking.bookingId),
@@ -48,6 +44,7 @@ export default function PaymentPage() {
           seats: [seatLabel],
           passengerDetails,
           status: String(booking.status || "CONFIRMED").toLowerCase(),
+          rideStatus: booking.rideStatus || "ACTIVE",
           paymentMethod: method,
           paymentId: `TXN-${Date.now()}`,
           amountPaid: ride?.price || 0,
@@ -55,7 +52,7 @@ export default function PaymentPage() {
         });
       }
       clearBookingDraft();
-      notify("Booking confirmed with live backend", "success");
+      notify("Booking confirmed (dummy payment mode)", "success");
       nav("/confirmation");
     } catch (err) {
       notify(err?.response?.data?.message || "Booking failed", "alert");
@@ -74,12 +71,11 @@ export default function PaymentPage() {
         </div>
 
         <Select label="Payment method" value={method} onChange={(e) => setMethod(e.target.value)}>
-          <option value="upi">UPI (QR placeholder)</option>
-          <option value="card">Card payment</option>
-          <option value="fail">Fail (demo)</option>
+          <option value="dummy_upi">Dummy UPI (demo)</option>
+          <option value="dummy_card">Dummy Card (demo)</option>
         </Select>
 
-        {method === "upi" && (
+        {method === "dummy_upi" && (
           <div className="grid place-items-center rounded-xl border border-dashed border-[#D1D5DB] bg-white p-5">
             <div className="grid h-36 w-36 place-items-center rounded-lg border border-[#E5E7EB] text-center text-xs text-gm-navy">
               UPI QR
@@ -89,7 +85,7 @@ export default function PaymentPage() {
           </div>
         )}
 
-        {method === "card" && (
+        {method === "dummy_card" && (
           <div className="grid gap-3 rounded-xl border border-[#E5E7EB] p-3 md:grid-cols-2">
             <input
               className="rounded-xl border border-[#E5E7EB] px-3 py-2"

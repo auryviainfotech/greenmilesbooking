@@ -11,6 +11,7 @@ import com.greenmiles.backend.ride.BoardingPoint;
 import com.greenmiles.backend.ride.BoardingPointRepository;
 import com.greenmiles.backend.ride.Ride;
 import com.greenmiles.backend.ride.RideEntityRepository;
+import com.greenmiles.backend.ride.RideStatus;
 import com.greenmiles.backend.user.User;
 import com.greenmiles.backend.user.UserRepository;
 import java.time.Instant;
@@ -56,6 +57,12 @@ public class BookingService {
 
         User user = userRepository.findById(request.userId()).orElseThrow(() -> new IllegalArgumentException("User not found"));
         Ride ride = rideRepository.findById(request.rideId()).orElseThrow(() -> new IllegalArgumentException("Ride not found"));
+        if (!(ride.getRideStatus() == RideStatus.ACTIVE || ride.getRideStatus() == RideStatus.FULL)) {
+            throw new IllegalArgumentException("Ride is not open for booking");
+        }
+        if (ride.getAvailableSeats() == null || ride.getAvailableSeats() <= 0) {
+            throw new IllegalArgumentException("No seats available for this ride");
+        }
         BoardingPoint pickup = boardingPointRepository
                 .findById(request.pickupPointId())
                 .orElseThrow(() -> new IllegalArgumentException("Pickup point not found"));
@@ -72,7 +79,11 @@ public class BookingService {
         booking.setBookingTime(Instant.now());
         booking.setBookingStatus(BookingStatus.CONFIRMED);
         Booking saved = bookingRepository.save(booking);
-        createPaymentLog(saved, 350, "SUCCESS", "UPI");
+        ride.setAvailableSeats(Math.max(0, ride.getAvailableSeats() - 1));
+        ride.setRideStatus(ride.getAvailableSeats() == 0 ? RideStatus.FULL : RideStatus.ACTIVE);
+        rideRepository.save(ride);
+        String paymentMethod = normalizePaymentMethod(request.paymentMethod());
+        createPaymentLog(saved, 350, "SUCCESS", paymentMethod);
         createAlert(user, "Booking Confirmed", "Your booking #" + saved.getBookingId() + " is confirmed.");
         return toResponse(saved);
     }
@@ -95,6 +106,13 @@ public class BookingService {
         }
         booking.setBookingStatus(BookingStatus.CANCELLED);
         bookingRepository.save(booking);
+        Ride ride = booking.getRide();
+        if (ride != null && ride.getRideStatus() != RideStatus.COMPLETED && ride.getRideStatus() != RideStatus.CANCELLED) {
+            int nextSeats = (ride.getAvailableSeats() == null ? 0 : ride.getAvailableSeats()) + 1;
+            ride.setAvailableSeats(nextSeats);
+            ride.setRideStatus(RideStatus.ACTIVE);
+            rideRepository.save(ride);
+        }
 
         Cancellation cancellation = new Cancellation();
         cancellation.setBooking(booking);
@@ -128,7 +146,8 @@ public class BookingService {
                 booking.getRide().getRideId(),
                 booking.getSeatNumber(),
                 booking.getBookingStatus(),
-                booking.getBookingTime());
+                booking.getBookingTime(),
+                booking.getRide().getRideStatus().name());
     }
 
     private void createPaymentLog(Booking booking, int amount, String status, String method) {
@@ -142,5 +161,10 @@ public class BookingService {
         paymentLog.setReferenceCode("PAY-" + booking.getBookingId() + "-" + Instant.now().toEpochMilli());
         paymentLog.setCreatedAt(Instant.now());
         paymentLogRepository.save(paymentLog);
+    }
+
+    private String normalizePaymentMethod(String method) {
+        if (method == null || method.trim().isEmpty()) return "DUMMY";
+        return method.trim().toUpperCase();
     }
 }

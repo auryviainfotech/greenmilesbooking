@@ -74,6 +74,12 @@ public class AdminController {
         return ResponseEntity.ok(ApiResponse.ok("Ride assigned to driver", adminService.assignRide(request)));
     }
 
+    @GetMapping("/ride-assignments")
+    public ResponseEntity<ApiResponse<List<RideAssignmentResponse>>> listRideAssignments() {
+        ensureAdmin();
+        return ResponseEntity.ok(ApiResponse.ok("Ride assignments fetched", adminService.listRideAssignments()));
+    }
+
     @GetMapping("/payments")
     public ResponseEntity<ApiResponse<List<PaymentLogResponse>>> payments() {
         ensureAdmin();

@@ -29,9 +29,9 @@ const serviceTabs = [
 
 const features = [
   { title: "Live route tracking", body: "Dynamic map, ETA, and trip lifecycle tracking in one place.", icon: MapPin },
-  { title: "Secure payments", body: "Card and UPI payment UI with confirmation and ticketing.", icon: CreditCard },
-  { title: "Courier network", body: "Serviceable cities, distance-based pricing and shipment tracking.", icon: PackageSearch },
-  { title: "Reliable rides", body: "Consistent routes with availability and fast booking flow.", icon: Bus },
+  { title: "Secure payments", body: "Card and UPI checkout with instant confirmations and protected transactions.", icon: CreditCard },
+  { title: "Courier network", body: "Serviceable cities, distance-based pricing, and shipment visibility from pickup to drop.", icon: PackageSearch },
+  { title: "Reliable rides", body: "Verified drivers, predictable departures, and smooth seat-first booking flow.", icon: Bus },
 ];
 
 const steps = ["Enter pickup and destination", "Choose seats and traveler details", "Pay and get e-ticket", "Track your trip live"];
@@ -57,6 +57,21 @@ const faqs = [
   {
     q: "Is online booking more expensive?",
     a: "Fares match operator counters; online booking helps you compare and save time.",
+  },
+];
+
+const premiumHighlights = [
+  {
+    title: "Premium ride quality",
+    body: "Curated routes, cleaner vehicles, and better punctuality standards for daily and intercity travel.",
+  },
+  {
+    title: "Transparent pricing",
+    body: "No hidden surprises. View fare and delivery estimates before you confirm.",
+  },
+  {
+    title: "Safety-first operations",
+    body: "Driver validations, admin controls, and live status updates across every booking journey.",
   },
 ];
 
@@ -132,11 +147,11 @@ export default function LandingPage() {
               One app for Ride and Courier
             </p>
             <h1 className="text-4xl font-black leading-tight text-gm-navy md:text-5xl">
-              Go anywhere with
+              Premium travel and delivery,
               <span className="block text-gm-green">Green Miles Booking</span>
             </h1>
             <p className="mt-4 max-w-xl text-base text-[#4B5563] md:text-lg">
-              Ride-sharing and courier delivery in one premium platform with live maps and real-time updates.
+              One trusted platform for rides and courier. Book faster, track live, pay securely, and stay in control at every step.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link to="/search"><Button className="inline-flex items-center gap-2">Book a ride <ArrowRight className="h-4 w-4" /></Button></Link>
@@ -144,9 +159,9 @@ export default function LandingPage() {
             </div>
             <div className="mt-8 grid max-w-lg grid-cols-3 gap-3">
               {[
-                { k: "95K+", v: "Trips" },
-                { k: "4.8/5", v: "Rating" },
-                { k: "24/7", v: "Support" },
+                { k: "95K+", v: "Trips completed" },
+                { k: "4.8/5", v: "Customer rating" },
+                { k: "24/7", v: "Support desk" },
               ].map((s) => (
                 <div key={s.k} className="rounded-2xl border border-gm-border-accent bg-white p-3 text-center">
                   <p className="text-lg font-black text-gm-navy">{s.k}</p>
@@ -206,6 +221,18 @@ export default function LandingPage() {
           </motion.div>
         </div>
       </div>
+
+      <section className="mb-14">
+        <h2 className="mb-6 text-2xl font-bold text-gm-navy">Why customers choose Green Miles</h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          {premiumHighlights.map((item) => (
+            <Card key={item.title} className="border-gm-border-accent bg-white">
+              <h3 className="font-semibold text-gm-navy">{item.title}</h3>
+              <p className="mt-2 text-sm text-[#6B7280]">{item.body}</p>
+            </Card>
+          ))}
+        </div>
+      </section>
 
       <section className="mb-14">
         <h2 className="mb-6 text-2xl font-bold text-gm-navy">How Green Miles helps you move</h2>
@@ -299,6 +326,17 @@ export default function LandingPage() {
               <p className="mt-2 text-sm leading-relaxed text-[#6B7280]">{a}</p>
             </Card>
           ))}
+        </div>
+      </section>
+
+      <section className="mb-10 rounded-3xl border border-gm-border-accent bg-gradient-to-r from-gm-soft to-gm-soft-2 p-6 md:p-10">
+        <h2 className="text-2xl font-black text-gm-navy md:text-3xl">Ready to book smarter?</h2>
+        <p className="mt-2 max-w-2xl text-sm text-[#4B5563] md:text-base">
+          Join Green Miles for dependable rides, premium courier support, and live updates from start to finish.
+        </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link to="/search"><Button className="inline-flex items-center gap-2">Book your next ride <ArrowRight className="h-4 w-4" /></Button></Link>
+          <Link to="/courier"><Button variant="outline">Ship a parcel now</Button></Link>
         </div>
       </section>
 

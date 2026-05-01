@@ -54,7 +54,7 @@ export default function Navbar() {
               {user.role}
             </span>
           )}
-          {(role === "guest" || role === "user") && (
+          {role === "user" && (
             <Link to="/courier" className="hidden text-sm text-[#1F2937] hover:text-gm-green sm:inline">
               Courier
             </Link>

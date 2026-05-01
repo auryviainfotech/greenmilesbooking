@@ -16,7 +16,7 @@ This checklist captures the remaining work to make the current changes merge-rea
   - `POST /api/v1/admin/ride-assignments`
   - `GET /api/v1/admin/payments`
   - `GET /api/v1/admin/audit-logs`
-- [ ] Verify frontend admin UI flows against live backend:
+- [x] Verify frontend admin UI flows against live backend:
   - add driver
   - add route
   - assign ride
@@ -31,7 +31,7 @@ This checklist captures the remaining work to make the current changes merge-rea
 - [x] Harden validation/error messaging for admin forms (surface backend validation errors in UI toasts).
 - [x] Return field-level validation details from backend for `@Valid` request failures and show inline field errors in admin forms.
 - [x] Confirm role-based access behavior for admin routes (positive + negative path tests).
-- [ ] Document admin operations workflow (driver onboarding, route setup, assignment lifecycle).
+- [x] Document admin operations workflow (driver onboarding, route setup, assignment lifecycle).
 - [x] Add backend integration tests for admin controller/service flows (create driver, create route, assign ride, list payments, denied audit logs).
 - [x] Add auth hardening baseline:
   - hashed password storage + legacy password migration on login

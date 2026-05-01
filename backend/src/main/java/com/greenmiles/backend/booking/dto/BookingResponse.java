@@ -9,4 +9,5 @@ public record BookingResponse(
         Long rideId,
         Integer seatNumber,
         BookingStatus status,
-        Instant bookingTime) {}
+        Instant bookingTime,
+        String rideStatus) {}

@@ -32,6 +32,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -204,6 +205,47 @@ public class AdminService {
             adminOpsMetricsService.incrementRouteCreateFailure();
             throw ex;
         }
+    }
+
+    @Transactional(readOnly = true)
+    public List<RideAssignmentResponse> listRideAssignments() {
+        List<Ride> rides = rideRepository.findAllByOrderByStartTimeDesc();
+        if (rides.isEmpty()) {
+            return List.of();
+        }
+
+        Set<Long> carIds = rides.stream().map(Ride::getCarId).collect(java.util.stream.Collectors.toSet());
+        Set<Long> driverIds = rides.stream().map(Ride::getDriverId).collect(java.util.stream.Collectors.toSet());
+        Map<Long, Car> carById = carIds.isEmpty()
+                ? Map.of()
+                : carRepository.findAllById(carIds).stream()
+                        .collect(java.util.stream.Collectors.toMap(Car::getCarId, c -> c));
+        Map<Long, Driver> driverById = driverIds.isEmpty()
+                ? Map.of()
+                : driverRepository.findAllById(driverIds).stream()
+                        .collect(java.util.stream.Collectors.toMap(Driver::getDriverId, d -> d));
+
+        return rides.stream()
+                .map(ride -> {
+                    Car car = carById.get(ride.getCarId());
+                    String vehicleNumber = car == null ? null : car.getVehicleNumber();
+                    return new RideAssignmentResponse(
+                            ride.getRideId(),
+                            null,
+                            "RIDE-" + ride.getRideId(),
+                            ride.getDriverId(),
+                            driverById.containsKey(ride.getDriverId())
+                                    ? driverById.get(ride.getDriverId()).getFullName()
+                                    : "Driver #" + ride.getDriverId(),
+                            ride.getCarId(),
+                            vehicleNumber,
+                            ride.getStartCity().getCityName(),
+                            ride.getEndCity().getCityName(),
+                            ride.getStartTime(),
+                            ride.getRideStatus().name(),
+                            ride.getAvailableSeats());
+                })
+                .toList();
     }
 
     @Transactional

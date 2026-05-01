@@ -27,6 +27,7 @@ export default function DashboardPage() {
             ride: { id: String(b.rideId), from: "Hyderabad", to: "Macherla", price: 350, time: "09:30 AM" },
             seats: [`S-${b.seatNumber}`],
             status: String(b.status || "").toLowerCase(),
+            rideStatus: String(b.rideStatus || "ACTIVE").toUpperCase(),
             bookedAt: b.bookingTime,
             paymentMethod: "upi",
           }))

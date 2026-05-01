@@ -10,4 +10,4 @@ public record RideAssignmentRequest(
         @NotNull Long driverId,
         @NotNull Long carId,
         @NotBlank String startTime,
-        @NotNull @Min(1) @Max(12) Integer availableSeats) {}
+        @NotNull @Min(1) @Max(6) Integer availableSeats) {}

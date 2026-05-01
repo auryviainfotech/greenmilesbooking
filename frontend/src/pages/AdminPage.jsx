@@ -4,7 +4,7 @@ import Badge from "../components/ui/Badge";
 import Button from "../components/ui/Button";
 import Modal from "../components/ui/Modal";
 import { useAppStore } from "../store/useAppStore";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { liveApi } from "../services/liveApi";
 
 const getApiErrorMessage = (err, fallback) => {
@@ -78,15 +78,16 @@ export default function AdminPage() {
     availableSeats: 6,
   });
 
-  const loadAll = async () => {
+  const loadAll = useCallback(async () => {
     try {
-      const [dashboard, apps, routeApps, cityRows, driverRows, routeRows, paymentRows, opsMetricsRow] = await Promise.all([
+      const [dashboard, apps, routeApps, cityRows, driverRows, routeRows, assignmentRows, paymentRows, opsMetricsRow] = await Promise.all([
         liveApi.getAdminDashboard(),
         liveApi.getDriverApplications(),
         liveApi.getRideApplications(),
         liveApi.getCities(),
         liveApi.getAdminDrivers(),
         liveApi.getAdminRoutes(),
+        liveApi.getAdminRideAssignments(),
         liveApi.getAdminPaymentLogs(),
         liveApi.getAdminOpsMetrics(),
       ]);
@@ -96,16 +97,19 @@ export default function AdminPage() {
       setCities(cityRows);
       setDrivers(driverRows);
       setRoutes(routeRows);
+      setAssignments(assignmentRows);
       setPayments(paymentRows);
       setOpsMetrics(opsMetricsRow);
     } catch (err) {
       notify(getApiErrorMessage(err, "Unable to load admin operations data"), "alert");
     }
-  };
+  }, [notify]);
 
   useEffect(() => {
     loadAll();
-  }, []);
+    const intervalId = setInterval(loadAll, 15000);
+    return () => clearInterval(intervalId);
+  }, [loadAll]);
 
   const pendingDrivers = driverApplications.filter((a) => String(a.status).toUpperCase() === "PENDING");
   const pendingRoutes = rideApplications.filter((r) => String(r.status).toUpperCase() === "PENDING");
@@ -113,9 +117,7 @@ export default function AdminPage() {
   const setDriverStatus = async (id, status) => {
     try {
       await liveApi.reviewDriverApplication(id, status.toUpperCase());
-      setDriverApplications((prev) =>
-        prev.map((a) => (a.applicationId === id ? { ...a, status: status.toUpperCase() } : a))
-      );
+      await loadAll();
       notify(`Driver application ${status}`, status === "approved" ? "success" : "warning");
     } catch (err) {
       notify(getApiErrorMessage(err, "Unable to update driver application"), "alert");
@@ -125,9 +127,7 @@ export default function AdminPage() {
   const setRouteStatus = async (id, status) => {
     try {
       await liveApi.reviewRideApplication(id, status.toUpperCase());
-      setRideApplications((prev) =>
-        prev.map((r) => (r.applicationId === id ? { ...r, status: status.toUpperCase() } : r))
-      );
+      await loadAll();
       notify(`Route ${status}`, status === "approved" ? "success" : "warning");
     } catch (err) {
       notify(getApiErrorMessage(err, "Unable to review route"), "alert");
@@ -142,7 +142,9 @@ export default function AdminPage() {
         rating: Number(newDriver.rating),
         totalSeats: Number(newDriver.totalSeats),
       });
-      setDrivers((prev) => [created, ...prev]);
+      if (created?.driverId) {
+        await loadAll();
+      }
       setNewDriver({
         fullName: "",
         phone: "",
@@ -179,7 +181,9 @@ export default function AdminPage() {
         baseFare: Number(newRoute.baseFare),
         defaultSeats: Number(newRoute.defaultSeats),
       });
-      setRoutes((prev) => [created, ...prev]);
+      if (created?.routePlanId) {
+        await loadAll();
+      }
       setNewRoute({ startCityId: "", endCityId: "", baseFare: 350, defaultSeats: 6 });
       setRouteModalOpen(false);
       notify("Route added successfully", "success");
@@ -203,11 +207,12 @@ export default function AdminPage() {
         startTime: new Date(assignment.startTime).toISOString().slice(0, 19),
         availableSeats: Number(assignment.availableSeats),
       });
-      setAssignments((prev) => [created, ...prev]);
       setAssignment({ routePlanId: "", driverId: "", carId: "", startTime: "", availableSeats: 6 });
       setAssignModalOpen(false);
       notify("Ride assigned successfully", "success");
-      await loadAll();
+      if (created?.rideId) {
+        await loadAll();
+      }
     } catch (err) {
       setAssignmentFormErrors(getFieldErrors(err));
       notify(getApiErrorMessage(err, "Unable to assign ride"), "alert");

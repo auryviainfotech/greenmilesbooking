@@ -9,4 +9,5 @@ public record CreateBookingRequest(
         @NotNull Long rideId,
         @NotNull Long pickupPointId,
         @NotNull Long dropPointId,
-        @NotNull @Min(1) @Max(12) Integer seatNumber) {}
+        @NotNull @Min(1) @Max(6) Integer seatNumber,
+        String paymentMethod) {}

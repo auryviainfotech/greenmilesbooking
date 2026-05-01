@@ -29,6 +29,7 @@ export default function RideDetailPage() {
   const setSelectedRide = useAppStore((s) => s.setSelectedRide);
   const bookings = useAppStore((s) => s.bookings);
   const notify = useAppStore((s) => s.notify);
+  const searchParams = useAppStore((s) => s.searchParams);
 
   useEffect(() => {
     setSelectedSeats([]);
@@ -82,7 +83,14 @@ export default function RideDetailPage() {
                     <button
                       key={seat.id}
                       disabled={isDisabled}
-                      onClick={() => toggleSeat(seat.id)}
+                      onClick={() => {
+                        const maxPassengers = Number(searchParams.passengers || 1);
+                        if (!isSelected && seats.length >= maxPassengers) {
+                          notify(`You can select only ${maxPassengers} seat(s) for this search`, "warning");
+                          return;
+                        }
+                        toggleSeat(seat.id);
+                      }}
                       className={`rounded-xl border px-3 py-3 text-sm font-medium transition ${
                         isDriver
                           ? "cursor-not-allowed border-[#D1D5DB] bg-[#F3F4F6] text-[#6B7280]"

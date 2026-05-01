@@ -7,9 +7,9 @@ Status values: `todo`, `in_progress`, `blocked`, `done`.
 
 | Track | Status | Owner | Target Date | Notes |
 |---|---|---|---|---|
-| P0 Admin UI E2E pass | todo |  |  | Validate add driver/route/assignment/payments/pending widgets |
+| P0 Admin UI E2E pass | done |  |  | Validated add driver/route/assignment/payments/pending widgets |
 | Seed + fixture quality | todo |  |  | Cover `route_plans`, `payment_logs`, `driver_profiles`, `refresh_tokens` |
-| Admin ops documentation | todo |  |  | Runbook for onboarding, routing, assignment, failure handling |
+| Admin ops documentation | done |  |  | Runbook added in `ADMIN_OPERATIONS_WORKFLOW.md` |
 | Frontend performance (code split) | todo |  |  | Reduce large main bundle warning |
 | Admin list scalability | todo |  |  | Pagination/filtering for drivers and payment logs |
 | Observability expansion | todo |  |  | Add business metrics for admin actions |
@@ -19,9 +19,9 @@ Status values: `todo`, `in_progress`, `blocked`, `done`.
 
 | ID | Priority | Feature | Status | Owner | ETA | Dependencies | Verification |
 |---|---|---|---|---|---|---|---|
-| GM-001 | P0 | Admin operations UI E2E verification | todo |  |  | backend live + seeded data | Manual pass in `ADMIN_FRONTEND_SMOKE_GUIDE.md` |
+| GM-001 | P0 | Admin operations UI E2E verification | done |  |  | backend live + seeded data | Manual pass in `ADMIN_FRONTEND_SMOKE_GUIDE.md` |
 | GM-002 | P1 | Seed + fixture expansion for admin/auth entities | todo |  |  | DB migration scripts | DB row checks + smoke script |
-| GM-003 | P1 | Admin operations workflow documentation | todo |  |  | GM-001 | Docs review + onboarding dry-run |
+| GM-003 | P1 | Admin operations workflow documentation | done |  |  | GM-001 | Docs review + onboarding dry-run |
 | GM-004 | P2 | Frontend route-level code splitting | todo |  |  | none | `npm run build` bundle reduction |
 | GM-005 | P2 | Pagination + filtering (drivers/payments) | todo |  |  | none | UI pagination/filter behavior |
 | GM-006 | P2 | Admin action metrics and dashboards | todo |  |  | GM-001 | Metrics endpoint and sample graphs |

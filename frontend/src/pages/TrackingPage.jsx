@@ -22,14 +22,16 @@ export default function TrackingPage() {
   }
 
   const ride = latestBooking.ride || {};
+  const rideStatus = String(latestBooking.rideStatus || "ACTIVE").toUpperCase();
   const totalMins = ride.travelMins || estimateTravelMinutes(ride.from, ride.to) || 180;
   const etaMins = Math.max(5, Math.round(totalMins * 0.22));
   const statuses = [
     { label: "Booking Confirmed", done: true, time: latestBooking.bookedAt ? new Date(latestBooking.bookedAt).toLocaleTimeString() : "Now" },
     { label: "Driver Assigned", done: true, time: "In 6 mins" },
-    { label: "Ride En Route", done: true, time: `Total ${formatDuration(totalMins)}` },
-    { label: "Pickup in Progress", done: false, time: `ETA ${etaMins} mins` },
-    { label: "Trip Started", done: false, time: "--" },
+    { label: "Ride En Route", done: rideStatus === "ACTIVE" || rideStatus === "FULL" || rideStatus === "COMPLETED", time: `Total ${formatDuration(totalMins)}` },
+    { label: "Pickup in Progress", done: rideStatus === "ACTIVE" || rideStatus === "FULL" || rideStatus === "COMPLETED", time: `ETA ${etaMins} mins` },
+    { label: "Trip Started", done: rideStatus === "ACTIVE" || rideStatus === "FULL" || rideStatus === "COMPLETED", time: rideStatus === "COMPLETED" ? "Completed" : "In progress" },
+    { label: "Trip Completed", done: rideStatus === "COMPLETED", time: rideStatus === "COMPLETED" ? "Reached destination" : "--" },
   ];
 
   return (
